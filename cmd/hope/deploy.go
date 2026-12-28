@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 )
 
 import (
@@ -177,16 +178,18 @@ var deployCmd = &cobra.Command{
 					return err
 				}
 			case hope.ResourceTypeHelm:
-				if hasRepo, err := helm.HasRepo(resource.Helm.Repo, resource.Helm.Path); err != nil {
-					return err
-				} else if !hasRepo {
-					if err := helm.ExecHelm("repo", "add", resource.Helm.Repo, resource.Helm.Path); err != nil {
+				if !strings.HasPrefix(resource.Helm.Chart, "oci://") {
+					if hasRepo, err := helm.HasRepo(resource.Helm.Repo, resource.Helm.Path); err != nil {
+						return err
+					} else if !hasRepo {
+						if err := helm.ExecHelm("repo", "add", resource.Helm.Repo, resource.Helm.Path); err != nil {
+							return err
+						}
+					}
+
+					if err := helm.ExecHelm("repo", "update", resource.Helm.Repo); err != nil {
 						return err
 					}
-				}
-
-				if err := helm.ExecHelm("repo", "update", resource.Helm.Repo); err != nil {
-					return err
 				}
 
 				allArgs := []string{"upgrade", "--install"}
