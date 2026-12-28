@@ -118,6 +118,12 @@ func TestGetType(t *testing.T) {
 			err:      true,
 			expType:  ResourceTypeUnknown,
 		},
+		{
+			name:     "Helm resource with only chart and release set (OCI style)",
+			resource: Resource{Name: "oci-chart", Helm: HelmSpec{Chart: "oci://registry.example.com/charts/foo", Release: "foo"}},
+			err:      false,
+			expType:  ResourceTypeHelm,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

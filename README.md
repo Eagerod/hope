@@ -30,6 +30,7 @@ Resources that can be managed include:
 - The building and pushing of Docker images to a registry.
 - Tasks that attach to running jobs within the cluster, and wait for completion.
 - Tasks that execute commands within already running pods within the cluster.
+- Helm charts, from either a traditional chart repository or an OCI registry. OCI charts are referenced with the `oci://` scheme, and require only a `chart` and `release` to be defined; repository-backed charts additionally take a `repo` and `path`.
 
 ## Development
 

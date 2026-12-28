@@ -28,6 +28,12 @@ var GetHelm GetHelmFunc = func(args ...string) (string, error) {
 	return string(outputBytes), err
 }
 
+// IsOCIChart - Determine whether the given chart reference points at an OCI
+// registry (oci://...).
+func IsOCIChart(chart string) bool {
+	return strings.HasPrefix(chart, "oci://")
+}
+
 func HasRepo(repo, aUrl string) (bool, error) {
 	currentRepos, err := GetHelm("repo", "list")
 	if err != nil {
@@ -38,6 +44,10 @@ func HasRepo(repo, aUrl string) (bool, error) {
 
 	for _, repoLine := range strings.Split(currentRepos, "\n") {
 		repoComponents := strings.Fields(repoLine)
+		if len(repoComponents) < 2 {
+			continue
+		}
+
 		if repoComponents[0] != repo {
 			continue
 		}
