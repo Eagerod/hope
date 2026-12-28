@@ -38,6 +38,10 @@ func HasRepo(repo, aUrl string) (bool, error) {
 
 	for _, repoLine := range strings.Split(currentRepos, "\n") {
 		repoComponents := strings.Fields(repoLine)
+		if len(repoComponents) < 2 {
+			continue
+		}
+
 		if repoComponents[0] != repo {
 			continue
 		}
