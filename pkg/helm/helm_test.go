@@ -32,6 +32,18 @@ func TestHelm(t *testing.T) {
 	suite.Run(t, new(HelmTestSuite))
 }
 
+func (s *HelmTestSuite) TestIsOCIChart() {
+	t := s.T()
+
+	assert.True(t, IsOCIChart("oci://registry.example.com/charts/foo"))
+	assert.True(t, IsOCIChart("oci://ghcr.io/org/chart"))
+	// The scheme check is case-sensitive, matching helm's own behavior.
+	assert.False(t, IsOCIChart("OCI://registry.example.com/charts/foo"))
+	// Classic repo-style chart references are not OCI.
+	assert.False(t, IsOCIChart("foo/bar"))
+	assert.False(t, IsOCIChart(""))
+}
+
 func (s *HelmTestSuite) TestHasRepo() {
 	t := s.T()
 
@@ -72,4 +84,18 @@ func (s *HelmTestSuite) TestHasRepo() {
 		assert.Equal(t, "local helm repo 'test' has a different url than expected", err.Error())
 	}
 	assert.False(t, hasRepo)
+
+	// Malformed lines (fewer than two fields, e.g. a bare repo name with
+	//   no URL) must not trigger an out of bounds access, and must not
+	//   match during lookup.
+	r = "NAME      \tURL\ntest\nother\thttps://example.com/charts"
+	hasRepo, err = HasRepo("test", "https://example.com/charts")
+	assert.NoError(t, err)
+	assert.False(t, hasRepo)
+
+	// Empty lines in the repo list output must be skipped.
+	r = "NAME      \tURL\n\ntest\thttps://example.com/charts\n"
+	hasRepo, err = HasRepo("test", "https://example.com/charts")
+	assert.NoError(t, err)
+	assert.True(t, hasRepo)
 }

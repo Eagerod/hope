@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"strings"
 )
 
 import (
@@ -178,7 +177,7 @@ var deployCmd = &cobra.Command{
 					return err
 				}
 			case hope.ResourceTypeHelm:
-				if !strings.HasPrefix(resource.Helm.Chart, "oci://") {
+				if !helm.IsOCIChart(resource.Helm.Chart) {
 					if hasRepo, err := helm.HasRepo(resource.Helm.Repo, resource.Helm.Path); err != nil {
 						return err
 					} else if !hasRepo {
