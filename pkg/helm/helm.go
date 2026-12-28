@@ -29,8 +29,7 @@ var GetHelm GetHelmFunc = func(args ...string) (string, error) {
 }
 
 // IsOCIChart - Determine whether the given chart reference points at an OCI
-// registry (oci://...). OCI charts are pulled directly from the registry,
-// so no helm repo management (add/update) is needed for them.
+// registry (oci://...).
 func IsOCIChart(chart string) bool {
 	return strings.HasPrefix(chart, "oci://")
 }
