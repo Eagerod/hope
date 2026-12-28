@@ -18,16 +18,18 @@ import (
 type KubectlJobsTestSuite struct {
 	suite.Suite
 
-	originalGetKubectl func(kubectl *kubeutil.Kubectl, args ...string) (string, error)
+	originalGetKubectl  func(kubectl *kubeutil.Kubectl, args ...string) (string, error)
+	originalExecKubectl func(kubectl *kubeutil.Kubectl, args ...string) error
 }
 
 func (s *KubectlJobsTestSuite) SetupTest() {
 	s.originalGetKubectl = kubeutil.GetKubectl
-
+	s.originalExecKubectl = kubeutil.ExecKubectl
 }
 
-func (s *KubectlJobsTestSuite) TeardownTest() {
+func (s *KubectlJobsTestSuite) TearDownTest() {
 	kubeutil.GetKubectl = s.originalGetKubectl
+	kubeutil.ExecKubectl = s.originalExecKubectl
 }
 
 // Actual test method to run the suite
@@ -46,4 +48,22 @@ func (s *KubectlJobsTestSuite) TestGetJobStatus() {
 	status, err := GetJobStatus(log.WithFields(log.Fields{}), &kubectl, "default", "imaginary-job")
 	assert.Nil(t, err)
 	assert.Equal(t, status, JobStatusComplete)
+}
+
+func (s *KubectlJobsTestSuite) TestFollowLogsIfContainersRunning() {
+	t := s.T()
+
+	var kubectlArgs []string
+	kubeutil.ExecKubectl = func(kubectl *kubeutil.Kubectl, args ...string) error {
+		kubectlArgs = args
+		return nil
+	}
+
+	kubectl := kubeutil.Kubectl{}
+	err := FollowLogsIfContainersRunning(&kubectl, "some-namespace", "imaginary-job")
+	assert.Nil(t, err)
+	assert.Equal(t, []string{
+		"logs", "-n", "some-namespace", "-f", "-l", "job-name=imaginary-job",
+		"--all-containers", "--max-log-requests=50",
+	}, kubectlArgs)
 }

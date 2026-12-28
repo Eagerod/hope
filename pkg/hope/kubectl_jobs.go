@@ -24,6 +24,9 @@ const (
 	JobStatusFailed
 )
 
+// Upper limit of containers to follow the logs of at the same time.
+const maxJobLogRequests = 50
+
 // Check to see if the provided job has completed, or is still running.
 func GetJobStatus(log *logrus.Entry, kubectl *kubeutil.Kubectl, namespace, job string) (JobStatus, error) {
 	template := "template={{range .status.conditions}}{{.type}}\n{{end}}"
@@ -45,9 +48,18 @@ func GetJobStatus(log *logrus.Entry, kubectl *kubeutil.Kubectl, namespace, job s
 	return JobStatusRunning, nil
 }
 
+// Follow the logs of every container in every pod that belongs to the job.
+//
+// Without --all-containers, kubectl either refuses to pick one of several
+// containers, or only shows the logs of the first one, depending on its
+// version.
+// Each container of each pod counts as a separate log request, including
+// those of pods left over from failed attempts, so kubectl's default limit of
+// 5 has to be raised as well.
 func FollowLogsIfContainersRunning(kubectl *kubeutil.Kubectl, namespace, job string) error {
 	jobSelector := fmt.Sprintf("job-name=%s", job)
-	return kubeutil.ExecKubectl(kubectl, "logs", "-n", namespace, "-f", "-l", jobSelector)
+	maxLogRequests := fmt.Sprintf("--max-log-requests=%d", maxJobLogRequests)
+	return kubeutil.ExecKubectl(kubectl, "logs", "-n", namespace, "-f", "-l", jobSelector, "--all-containers", maxLogRequests)
 }
 
 func GetPodsForJob(kubectl *kubeutil.Kubectl, namespace, job string) (*[]string, error) {
