@@ -215,13 +215,13 @@ resources:
       - THE_PARAM=the-value
   # OCI charts are pulled straight from the registry; no repo or path is
   # needed. The oci:// scheme is what tells hope to skip repo management.
-  # - name: example-oci-chart
-  #   helm:
-  #     namespace: example
-  #     release: example
-  #     chart: oci://registry.example.com/charts/example
-  #     version: "1.0.0"
-  #     valuesFile: test/example-values.yaml
+  - name: example-oci-chart
+    helm:
+      namespace: example
+      release: example
+      chart: oci://registry.example.com/charts/example
+      version: "1.0.0"
+      valuesFile: test/example-values.yaml
 # Jobs contains a collection of specifications of templated jobs that can be
 #   run on demand in the cluster.
 # These jobs shouldn't be associated to the deployment of any particular

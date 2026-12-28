@@ -83,6 +83,16 @@ var testResources []hope.Resource = []hope.Resource{
 		},
 		Parameters: []string{"THE_PARAM=the-value"},
 	},
+	{
+		Name: "example-oci-chart",
+		Helm: hope.HelmSpec{
+			Namespace:  "example",
+			Release:    "example",
+			Chart:      "oci://registry.example.com/charts/example",
+			Version:    "1.0.0",
+			ValuesFile: "test/example-values.yaml",
+		},
+	},
 }
 
 // Basically a smoke test, don't want to define a ton of yaml blocks to test
